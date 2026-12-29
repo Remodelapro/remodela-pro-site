@@ -128,10 +128,11 @@ var CASAD={min:1,opts:[
 var CASA_DESC={basico:'demolições, canalização e eletricidade novas, teto falso, portas, piso vinílico, estuque e pintura, cozinha simples, loiças e limpeza final',standard:'como o básico, com acabamentos médios: cerâmica 60×60, loiças modernas e cozinha de gama média',premium:'como o standard, com acabamentos premium: grande formato, peças suspensas e embutidas, iluminação LED e cozinha premium'};
 /* ---------- Comercial e condomínios; fachada e telhado de moradia ----------
    Preços sem IVA, antes do desconto de 5%. Calibrados pelos exemplos dele:
-   prédio de 3 pisos com telhado de 150 a 200 m² = 13.000 a 18.000 €; moradia de 150 m² com 2 pisos = 8.000 a 9.000 €;
+   prédio de 150 m² e 3 pisos, trabalho completo (lavagem, reparação e pintura da fachada, mais telhado) = 13.000 a 18.000 €,
+   cerca de 4.000 € por cada piso a mais, e o dobro para o dobro da área (fachPredio: m² de fachada por m² de base e por piso); moradia de 150 m² com 2 pisos = 8.000 a 9.000 €;
    telhado de 150 m² com limpeza, reparação e hidrofugação = 4.500 a 6.000 €.
    5.º campo do item = 1: limpeza, que fica fora da verba 2.27 (IVA sempre a 23%). */
-var EXT={alt:3,andaime:8,andaimeAlto:12,prep:3,pintura:15,rep:{nao:0,pequenas:4,medias:9,grandes:18},
+var EXT={alt:3,fachPredio:0.94,andaime:8,prep:3,pintura:15,rep:{nao:0,pequenas:4,medias:7,grandes:18},
  lav:{simples:6,fungos:10,hidro:16},pinTel:14,ren:{ligeira:14,telhas:18,muitas:23,ceramica:110,sandwich:70,tela:45},acLav:400,acRen:1200,caleiras:250,caleirasAlto:550,piso:950,fibro:0,wc:3000,montra:320};
 var O_REP={k:'rep',t:'Reparação da fachada',c:[['nao','Sem reparações'],['pequenas','Pequenas reparações e fissuras'],['medias','Fissuras e reboco solto em várias zonas'],['grandes','Reboco muito danificado']]};
 var O_LAV={k:'lav',t:'Lavagem do telhado',c:[['nao','Não incluir'],['simples','Lavagem com pressão controlada'],['fungos','Lavagem e tratamento contra fungos e musgos'],['hidro','Lavagem, tratamento e hidrofugante']]};
@@ -146,25 +147,29 @@ function telhado(s,T,I){if(!(T>0)) return;var c=s.ren;
  if(s.lav!=='nao'&&novo(s)===false) I.push([{simples:'Lavagem do telhado com pressão controlada',fungos:'Lavagem do telhado e tratamento contra fungos e musgos',hidro:'Lavagem do telhado, tratamento contra fungos e musgos e hidrofugante'}[s.lav],'m²',T,EXT.lav[s.lav],1]);
  if(s.pin==='sim'&&!novo(s)) I.push(['Pintura impermeabilizante do telhado','m²',T,EXT.pinTel])}
 function novo(s){return s.ren==='ceramica'||s.ren==='sandwich'||s.ren==='tela'}
-function fachada(s,F,alto,I){if(!(F>0)) return;
- I.push([alto?'Andaimes e proteções para prédio alto':'Andaimes e proteções','m²',F,alto?EXT.andaimeAlto:EXT.andaime]);
+function fachada(s,F,I){if(!(F>0)) return;
+ I.push(['Andaimes e proteções','m²',F,EXT.andaime]);
  I.push(['Preparação da fachada: lavagem e remoção de tinta solta','m²',F,EXT.prep]);
  if(EXT.rep[s.rep]) I.push([{pequenas:'Pequenas reparações da fachada e tratamento de fissuras',medias:'Reparação da fachada: fissuras e reboco solto em várias zonas',grandes:'Reparação geral do reboco da fachada'}[s.rep],'m²',F,EXT.rep[s.rep]]);
  I.push(['Primário e pintura da fachada com tinta de exterior, duas demãos','m²',F,EXT.pintura])}
 function acesso(s,I){I.push(['Meios de acesso e segurança para o telhado','vg',1,novo(s)?EXT.acRen:EXT.acLav])}
 function num(s,k){return Math.max(0,Number(s[k])||0)}
-function areaFach(s,A){return num(s,'fm2')||Math.round(4*Math.sqrt(A)*EXT.alt*Math.max(1,num(s,'pisos'))*({todas:1,duas:0.5,uma:0.25}[s.lados]||0))}
-function predio(cond){var L={pisos:cond?'3':'2',lados:'todas',fm2:'0',rep:'pequenas',lav:cond?'fungos':'nao',ren:'nao',pin:'nao',cob:'telha',cal:'nao',escadas:'0',uso:'hab'};
+function areaFach(s,A,cond){return num(s,'fm2')||Math.round((cond?A*EXT.fachPredio:4*Math.sqrt(A)*EXT.alt)*Math.max(1,num(s,'pisos'))*({todas:1,duas:0.5,uma:0.25}[s.lados]||0))}
+/* "Só o telhado" esconde as opções da fachada, e vice-versa */
+var AMB={ambos:{lados:'todas',lav:'hidro',ren:'ligeira'},telhado:{lados:'nao',fm2:'0',lav:'hidro',ren:'ligeira'},fachada:{lados:'todas',lav:'nao',ren:'nao',pin:'nao',cob:'telha'}};
+function oculta(k){var a=st.cfg.ambito;return a==='telhado'?/^(lados|rep|fm2)$/.test(k):a==='fachada'?/^(lav|ren|pin|cob)$/.test(k):false}
+function predio(cond){var L={ambito:cond?'ambos':'fachada',pisos:cond?'3':'2',lados:'todas',fm2:'0',rep:'pequenas',lav:cond?'hidro':'nao',ren:cond?'ligeira':'nao',pin:'nao',cob:'telha',cal:'nao',escadas:'0',uso:'hab'};
  return {min:cond?60:40,sem:1,opts:[
+  {k:'ambito',t:'O que quer orçamentar?',c:[['ambos','Fachada e telhado'],['telhado','Só o telhado'],['fachada','Só a fachada']]},
   {k:'pisos',t:'Número de pisos',n:1,max:15,min:1},
-  {k:'lados',t:'Pintura da fachada',c:[['todas','Todas as fachadas'],['duas','Frente e trás'],['uma','Só uma fachada'],['nao','Não incluir']]},O_REP,
+  {k:'lados',t:'Pintura da fachada',c:[['todas','Todas as fachadas'],['duas','Frente e trás'],['uma','Só uma fachada']]},O_REP,
   {k:'fm2',t:'Área de fachada em m², se souber (0 = calcular)',n:1,max:5000},O_LAV,O_REN,O_PIN,O_COB,
   {k:'cal',t:'Limpeza de caleiras e algerozes',c:[['nao','Não incluir'],['sim','Incluir']]}].concat(cond?[
   {k:'escadas',t:'Pintura das escadas e zonas comuns: quantos pisos',n:1,max:15},
   {k:'uso',t:'Utilização do prédio (para o IVA)',c:[['hab','Só habitação'],['misto','Habitação com lojas ou escritórios'],['com','Só comércio ou escritórios']]}]:[]),
   levels:{basico:L,standard:L,premium:L},
-  items:function(s,A){var I=[],P=Math.max(1,num(s,'pisos')),F=s.lados==='nao'?0:areaFach(s,A);
-   fachada(s,F,P>4,I); if(!F&&(s.lav!=='nao'||s.ren!=='nao'||s.pin==='sim')) acesso(s,I); telhado(s,A,I);
+  items:function(s,A){var I=[],P=Math.max(1,num(s,'pisos')),F=s.lados==='nao'?0:areaFach(s,A,cond);
+   fachada(s,F,I); if(!F&&(s.lav!=='nao'||s.ren!=='nao'||s.pin==='sim')) acesso(s,I); telhado(s,A,I);
    if(s.cal==='sim') I.push(['Limpeza de caleiras e algerozes','vg',1,P>2?EXT.caleirasAlto:EXT.caleiras,1]);
    if(cond&&num(s,'escadas')) I.push(['Pintura de escadas e zonas comuns, por piso','un',num(s,'escadas'),EXT.piso]);
    return I}}}
@@ -197,11 +202,11 @@ var LOJA={min:10,sem:1,opts:[
   if(num(s,'wc')) I.push(['Remodelação de casa de banho de serviço','un',num(s,'wc'),EXT.wc]);
   if(num(s,'ac')) I.push(['Ar condicionado (split), com instalação','un',num(s,'ac'),1100]);
   if(I.length) I.push(['Limpeza final da obra','m²',A,CP.limpeza[L]]);
-  fachada(s,num(s,'fm2'),false,I); if(num(s,'tm2')&&!num(s,'fm2')&&(s.lav!=='nao'||s.ren!=='nao'||s.pin==='sim')) acesso(s,I); telhado(s,num(s,'tm2'),I);
+  fachada(s,num(s,'fm2'),I); if(num(s,'tm2')&&!num(s,'fm2')&&(s.lav!=='nao'||s.ren!=='nao'||s.pin==='sim')) acesso(s,I); telhado(s,num(s,'tm2'),I);
   return I}};
 var ESP={condominio:'Condomínio ou prédio',loja:'Loja',escritorio:'Escritório'};
 function ext(){return st.tipo==='moradia'||st.tipo==='comercial'}
-function nome(){return st.tipo==='comercial'?ESP[st.esp]:(TIPOS[st.tipo]||st.tipo)}
+function nome(){return st.tipo==='moradia'?{telhado:'Telhado de moradia',fachada:'Fachada de moradia'}[st.cfg.ambito]||'Fachada e telhado':st.tipo==='comercial'?ESP[st.esp]:(TIPOS[st.tipo]||st.tipo)}
 /* IVA: remodelação de habitação 6%/23%; limpeza 23%; lojas, escritórios e prédios com lojas 23% em tudo. */
 function regime23(){return st.tipo==='comercial'&&(st.esp!=='condominio'||(st.cfg.uso&&st.cfg.uso!=='hab'))}
 var LV={basico:'Básico',standard:'Standard',premium:'Premium'};
@@ -212,7 +217,7 @@ function def(){return st.tipo==='banho'?BATH:st.tipo==='cozinha'?KIT:st.tipo==='
 function show(n){st.step=n;$$('.wz-step').forEach(function(el){el.hidden=Number(el.dataset.step)!==n});
  $$('.wz-dots span').forEach(function(d,i){d.className=i+1<=n?'on':''});
  var top=root.getBoundingClientRect().top+window.scrollY-90; if(window.scrollY>top) window.scrollTo({top:top});}
-function areaDefault(){return st.tipo==='banho'?5:st.tipo==='cozinha'?10:st.tipo==='moradia'?150:st.tipo==='comercial'?(st.esp==='condominio'?175:60):70}
+function areaDefault(){return st.tipo==='banho'?5:st.tipo==='cozinha'?10:st.tipo==='moradia'?150:st.tipo==='comercial'?(st.esp==='condominio'?150:60):70}
 function items(){var A=st.area||areaDefault(),d=def();
  return d.items(st.cfg,Math.max(A,d.min),st.ml)}
 function totals(I){var sub=I.reduce(function(a,i){return a+i[2]*i[3]},0),desc=sub*DESCONTO,base=sub-desc,limp=I.reduce(function(a,i){return a+(i[4]?i[2]*i[3]:0)},0)*(1-DESCONTO),r23=regime23(),obra=r23?0:base-limp,iva6=obra*MO*IVA_MO,iva23=obra*(1-MO)*IVA_MAT+(base-obra)*IVA_MAT;
@@ -220,16 +225,16 @@ function totals(I){var sub=I.reduce(function(a,i){return a+i[2]*i[3]},0),desc=su
 function nearest(){var d=def(); if(!d||d.sem) return LV[st.nivel]; var A=Math.max(st.area||areaDefault(),d.min),t=totals(d.items(st.cfg,A,st.ml)).sub,best='basico',bd=1e12;
  Object.keys(d.levels).forEach(function(l){var v=Math.abs(totals(d.items(d.levels[l],A,5)).sub-t); if(v<bd){bd=v;best=l}}); return LV[best]}
 function renderCfg(){var d=def(),box=$('#wz-cfg'); box.innerHTML=''; if(!d){box.hidden=true;live();return} box.hidden=false;
- d.opts.forEach(function(o){var f=document.createElement('label');f.className='wz-opt';
+ d.opts.forEach(function(o){if(oculta(o.k)) return;var f=document.createElement('label');f.className='wz-opt';
   if(o.n){f.innerHTML='<span>'+o.t+'</span><input type="number" min="'+(o.min||0)+'" max="'+o.max+'" step="1" value="'+(st.cfg[o.k]||0)+'" data-k="'+o.k+'" data-num>';box.appendChild(f);return}
   f.innerHTML='<span>'+o.t+'</span><select data-k="'+o.k+'">'+o.c.map(function(c){return '<option value="'+c[0]+'"'+(st.cfg[o.k]===c[0]?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select>';box.appendChild(f)});
  if(st.tipo==='cozinha'){var f=document.createElement('label');f.className='wz-opt';f.innerHTML='<span>Metros lineares de móveis</span><input type="number" min="0" max="20" step="0.5" value="'+st.ml+'" data-ml>';box.appendChild(f)}
  live()}
 function live(){var I=items(),t=totals(I),A=Math.max(st.area||areaDefault(),(def()||{min:1}).min);$('#wz-live').textContent='Estimativa atual: '+eur0(t.base)+' + IVA (com 5% de desconto)'+(st.tipo==='casa'?' · cerca de '+eur0(t.base/A)+' por m²':'')+(ext()&&fachM2(I)?' · fachada: cerca de '+fachM2(I)+' m²':'');if(!I.length) $('#wz-live').textContent='Escolha pelo menos um trabalho para ver a estimativa.'}
 function fachM2(I){var f=I.filter(function(i){return /pintura da fachada/.test(i[0])})[0];return f?f[2]:0}
-function sizes(){return st.tipo==='banho'?[['Pequena 3 m²',3],['Média 5 m²',5],['Grande 8 m²',8]]:st.tipo==='cozinha'?[['Pequena 6 m²',6],['Média 10 m²',10],['Grande 15 m²',15]]:st.tipo==='moradia'?[['Pequena 80 m²',80],['Média 150 m²',150],['Grande 220 m²',220]]:st.tipo==='comercial'?(st.esp==='condominio'?[['Pequeno 100 m²',100],['Médio 175 m²',175],['Grande 300 m²',300]]:[['Pequeno 30 m²',30],['Médio 60 m²',60],['Grande 120 m²',120]]):[['T1 45 m²',45],['T2 70 m²',70],['T3 100 m²',100],['Moradia 150 m²',150]]}
+function sizes(){return st.tipo==='banho'?[['Pequena 3 m²',3],['Média 5 m²',5],['Grande 8 m²',8]]:st.tipo==='cozinha'?[['Pequena 6 m²',6],['Média 10 m²',10],['Grande 15 m²',15]]:st.tipo==='moradia'?[['Pequena 80 m²',80],['Média 150 m²',150],['Grande 220 m²',220]]:st.tipo==='comercial'?(st.esp==='condominio'?[['Pequeno 100 m²',100],['Médio 150 m²',150],['Grande 300 m²',300]]:[['Pequeno 30 m²',30],['Médio 60 m²',60],['Grande 120 m²',120]]):[['T1 45 m²',45],['T2 70 m²',70],['T3 100 m²',100],['Moradia 150 m²',150]]}
 function resumo(){if(st.tipo==='projeto') return 'Pedido com projeto';var d=def(),n=nearest(),L=[nome()+', '+st.area+' m²'+(st.concelho?', '+st.concelho:'')];if(!d||!d.sem) L.push('Nível: '+LV[st.nivel]+(d&&n!==LV[st.nivel]?' (mais próximo: '+n+')':''));
- if(d){d.opts.forEach(function(o){if(o.n){var v=Number(st.cfg[o.k])||0;if(v)L.push(o.t+': '+v);return}var c=o.c.filter(function(c){return c[0]===st.cfg[o.k]})[0];L.push(o.t+': '+c[1])}); if(st.tipo==='cozinha')L.push('Móveis: '+st.ml+' m lineares')}
+ if(d){d.opts.forEach(function(o){if(oculta(o.k)) return;if(o.n){var v=Number(st.cfg[o.k])||0;if(v)L.push(o.t+': '+v);return}var c=o.c.filter(function(c){return c[0]===st.cfg[o.k]})[0];L.push(o.t+': '+c[1])}); if(st.tipo==='cozinha')L.push('Móveis: '+st.ml+' m lineares')}
  return L.join('\n')}
 function dd(n){return String(n).padStart(2,'0')}
 function lisboa(d){try{var o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(function(p){o[p.type]=+p.value});return new Date(o.year,o.month-1,o.day,o.hour%24,o.minute,o.second)}catch(e){return d}}
@@ -349,7 +354,7 @@ root.addEventListener('click',function(e){var b=e.target.closest('[data-tipo],[d
    var d=def(); if(d&&!Object.keys(st.cfg).length) st.cfg=JSON.parse(JSON.stringify(d.levels[st.nivel])); renderCfg()}
   if(n===4&&ext()&&!items().length){live();return}
   show(n)}});
-root.addEventListener('change',function(e){var k=e.target.dataset.k; if(k){st.cfg[k]=e.target.value;live()} if(e.target.hasAttribute('data-ml')){st.ml=Number(e.target.value)||0;live()}});
+root.addEventListener('change',function(e){var k=e.target.dataset.k; if(k){st.cfg[k]=e.target.value;if(k==='ambito'){var a=AMB[e.target.value];for(var x in a) st.cfg[x]=a[x];renderCfg();$('[data-k=ambito]').focus()}else live()} if(e.target.hasAttribute('data-ml')){st.ml=Number(e.target.value)||0;live()}});
 $('#area').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();root.querySelector('[data-step="2"] [data-go="3"]').click()}});
 function emailReady(){return !!(EJ.publicKey&&EJ.serviceId&&EJ.templateId&&window.emailjs)}
 function sendEmail(q){if(!emailReady()) return Promise.reject('off'); emailjs.init({publicKey:EJ.publicKey});
