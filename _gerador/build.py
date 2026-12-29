@@ -306,7 +306,7 @@ for z in ZONES:
       [crumbs([('Início',DOMAIN+'/'),(z['name'],f"{DOMAIN}/zonas/{z['slug']}.html")]),{"@type":"Service","name":f"Remodelações e manutenção em {z['name']}","provider":{"@id":DOMAIN+"/#empresa"},"areaServed":{"@type":"AdministrativeArea","name":z['name']}}]))
 
 # ORÇAMENTO ONLINE
-tipos=[('banho','Casa de banho','Remodelação completa ou WC de serviço'),('cozinha','Cozinha','Canalização, eletricidade, móveis e revestimentos'),('casa','Remodelação completa','Apartamento ou moradia, de ponta a ponta'),('manutencao','Manutenção','Planos mensais preventivos e corretivos'),('projeto','Tenho um projeto','Para arquitetos, gabinetes e empresas')]
+tipos=[('banho','Casa de banho','Remodelação completa ou WC de serviço'),('cozinha','Cozinha','Canalização, eletricidade, móveis e revestimentos'),('casa','Remodelação completa','Apartamento ou moradia, de ponta a ponta'),('comercial','Comercial e condomínios','Prédios, lojas e escritórios: fachadas, telhados e interiores'),('moradia','Fachada e telhado de moradia','Pintura com reparação, lavagem e renovação do telhado'),('manutencao','Manutenção','Planos mensais preventivos e corretivos'),('projeto','Tenho um projeto','Para arquitetos, gabinetes e empresas')]
 niveis=[('basico','Básico','Remodelação completa com materiais simples e de boa qualidade.'),('standard','Standard','Acabamentos modernos: sanita moderna, chuveiro embutido, cerâmica 60×60.'),('premium','Premium','Grande formato, peças suspensas e embutidas, teto falso e LED.')]
 valid='' if PRECOS_VALIDADOS else '<div class="draft">Pré-visualização interna: preços ainda por validar pela Remodela Pro.</div>'
 body=f"""<section class="hero small"><div class="wrap"><p class="crumb"><a href="./">Início</a> › Orçamento online</p>
@@ -317,11 +317,11 @@ body=f"""<section class="hero small"><div class="wrap"><p class="crumb"><a href=
 <div class="wz-dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
 <div class="wz-step" data-step="1"><h2>1. Que obra quer fazer?</h2><div class="wz-cards">"""+''.join(f'<button type="button" class="wz-card" data-tipo="{k}" aria-pressed="false"><b>{t}</b><span>{d}</span></button>' for k,t,d in tipos)+f"""</div></div>
 <div class="wz-step" data-step="2" hidden><h2>2. Área e localidade</h2>
-<div class="wz-grid"><label class="wz-opt"><span>Área aproximada (m²)</span><input id="area" type="number" min="1" max="1000" inputmode="decimal"></label>
+<div class="wz-grid"><label class="wz-opt" id="wz-esp" hidden><span>Tipo de espaço</span><select id="esp"><option value="condominio">Condomínio ou prédio</option><option value="loja">Loja</option><option value="escritorio">Escritório</option></select></label><label class="wz-opt"><span id="wz-area-t">Área aproximada (m²)</span><input id="area" type="number" min="1" max="1000" inputmode="decimal"></label>
 <label class="wz-opt"><span>Concelho</span><select id="concelho"><option>Vila Franca de Xira</option><option>Loures</option><option>Lisboa</option><option>Outro</option></select></label></div>
 <p class="hint">Não sabe a área? Escolha um tamanho:</p><div id="wz-sizes" class="chips"></div>
 <div class="row"><button type="button" class="btn ol-dk" data-go="1">Voltar</button><button type="button" class="btn dk" data-go="3">Continuar</button></div></div>
-<div class="wz-step" data-step="3" hidden><h2>3. Nível de acabamento</h2><div class="wz-cards three">"""+''.join(f'<button type="button" class="wz-card" data-nivel="{k}" aria-pressed="{str(k=="standard").lower()}"><b>{t}</b><span>{d}</span></button>' for k,t,d in niveis)+f"""</div>
+<div class="wz-step" data-step="3" hidden><h2 id="wz-h3">3. Nível de acabamento</h2><div class="wz-cards three" id="wz-niveis">"""+''.join(f'<button type="button" class="wz-card" data-nivel="{k}" aria-pressed="{str(k=="standard").lower()}"><b>{t}</b><span>{d}</span></button>' for k,t,d in niveis)+f"""</div>
 <p class="hint">Pode afinar cada opção abaixo. O preço muda logo.</p><div id="wz-cfg" class="wz-grid"></div>
 <p id="wz-live" class="live" aria-live="polite"></p>
 <div class="row"><button type="button" class="btn ol-dk" data-go="2">Voltar</button><button type="button" class="btn dk" data-go="4">Ver a minha estimativa</button></div></div>
@@ -345,7 +345,7 @@ body=f"""<section class="hero small"><div class="wrap"><p class="crumb"><a href=
 </div>
 <p class="small-note">Estimativa indicativa, sem IVA, sujeita a visita técnica gratuita. Não inclui eletrodomésticos.</p>
 </div></section>"""
-urls.append(page('orcamento-online.html','Orçamento online de remodelação · Remodela Pro','Simule o preço da remodelação da sua casa de banho, cozinha ou casa e receba o orçamento no email em minutos. Vila Franca de Xira, Loures e Lisboa.',body,
+urls.append(page('orcamento-online.html','Orçamento online de remodelação · Remodela Pro','Simule o preço da remodelação da sua casa, loja, escritório ou condomínio, incluindo fachadas e telhados, e receba o orçamento no email em minutos. Vila Franca de Xira, Loures e Lisboa.',body,
  [crumbs([('Início',DOMAIN+'/'),('Simular orçamento',DOMAIN+'/orcamento-online.html')])],cur='orc',
  js=('<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>\n' if EMAILJS['publicKey'] else '')+'<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>\n<script src="orcamento.js" defer></script>\n'))
 page('obrigado.html','Obrigado · Remodela Pro','Recebemos o seu pedido.','<section class="hero small"><div class="wrap"><h1>Obrigado!</h1><p class="lead">Recebemos o seu pedido e entramos em contacto em breve. Se for urgente, fale connosco pelo WhatsApp ou ligue 920 720 675.</p><div class="row"><a class="btn or" href="./">Voltar ao início</a></div></div></section>')
