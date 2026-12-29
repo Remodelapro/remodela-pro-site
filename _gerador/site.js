@@ -1,6 +1,6 @@
 (function(){
 var sim=document.getElementById('simulador'); if(!sim) return;
-var WA='351920720675', BASE=77, PERM2=1.19, MAXA=200, MULT={basico:1,inter:2.1,premium:3}, NAMES={basico:'Básico',inter:'Intermédio',premium:'Premium'};
+var WA='351920720675', BASE=77, PERM2=1.19, MAXA=200, MULT={basico:1,inter:2.1,premium:3}, IVA_M=0.23, NAMES={basico:'Básico',inter:'Intermédio',premium:'Premium'};
 var COM=['Loja','Restaurante','Escritório','Imobiliária'];
 var st={tipo:'Apartamento',area:70,plano:'inter'};
 try{var p=new URLSearchParams(location.search).get('plano'); if(MULT[p]) st.plano=p;}catch(e){}
@@ -10,11 +10,11 @@ function press(g,v){sim.querySelectorAll('[data-group='+g+'] button').forEach(fu
 function render(){
  var a=st.area, prop=a>MAXA, price=calc(st.plano,a), base=Math.round(BASE*MULT[st.plano]), n=NAMES[st.plano];
  $('area').value=a; $('areaOut').textContent=a+' m²'; $('areaTxt').textContent=a;
- $('price').textContent=price; $('baseVal').textContent=base; $('areaVal').textContent=price-base; $('planName').textContent=n;
+ $('price').textContent=price; $('priceIva').textContent=Math.round(price*(1+IVA_M)); $('baseVal').textContent=base; $('areaVal').textContent=price-base; $('planName').textContent=n;
  $('priceBox').hidden=prop; $('propBox').hidden=!prop; $('comNote').hidden=COM.indexOf(st.tipo)<0;
  press('tipo',st.tipo); press('plano',st.plano); press('preset',a);
  var t=prop?'Olá! Gostaria de uma proposta de manutenção (plano '+n+') para '+st.tipo+' com '+a+' m². Podem agendar a visita de avaliação gratuita?'
-  :'Olá! Fiz a simulação no site da Remodela Pro: '+st.tipo+' com '+a+' m², plano '+n+', cerca de '+price+' €/mês. Gostaria de agendar a visita de avaliação gratuita.';
+  :'Olá! Fiz a simulação no site da Remodela Pro: '+st.tipo+' com '+a+' m², plano '+n+', cerca de '+price+' €/mês + IVA ('+Math.round(price*(1+IVA_M))+' € com IVA). Gostaria de agendar a visita de avaliação gratuita.';
  $('waSim').href='https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 }
 sim.addEventListener('click',function(e){var b=e.target.closest('[data-group] button'); if(!b) return; var g=b.parentNode.dataset.group;

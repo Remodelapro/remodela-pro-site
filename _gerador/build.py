@@ -93,7 +93,7 @@ FAQ=[
  ('Que tipo de obras fazem?','Remodelações completas de casas e apartamentos, cozinhas, casas de banho, pavimentos, pintura, eletricidade e canalização, e também manutenção preventiva e corretiva.'),
  ('O que é a manutenção preventiva?','São visitas regulares para verificar a casa e resolver pequenos problemas antes de crescerem, como fugas, humidade ou avarias elétricas.'),
  ('O que é a manutenção corretiva?','É a reparação quando algo avaria: uma torneira, um disjuntor, um entupimento ou uma infiltração. Com um plano, basta ligar e a equipa resolve.'),
- ('Quanto custa um plano de manutenção?','Os planos começam em 89 € por mês para um espaço de 10 m² e o valor sobe com a área. Pode simular o valor no site, e o preço final é confirmado na visita gratuita.'),
+ ('Quanto custa um plano de manutenção?','Os planos começam em 89 € por mês mais IVA (109 € com IVA a 23%) para um espaço de 10 m² e o valor sobe com a área. Pode simular o valor no site, e o preço final é confirmado na visita gratuita.'),
  ('Fazem manutenção para Alojamento Local e negócios?','Sim. Fazemos manutenção em Alojamento Local, lojas, restaurantes, escritórios e imobiliárias, além de casas e apartamentos.'),
  ('Como peço um orçamento?','Envie uma mensagem pelo WhatsApp para o 920 720 675, de preferência com fotos e medidas, ou ligue para o mesmo número. Também pode escrever para geral.remodelapro@gmail.com.'),
 ]
@@ -194,7 +194,7 @@ def cards(lst): return '<div class="grid3">'+''.join(f'<div class="card{" has-im
 def plans_html(pre=''):
     out='<div class="plans">'
     for i,(n,p,b) in enumerate(PLANS):
-        out+=f'<div class="plan{" feat" if i==1 else ""}">{"<span class=tag>Recomendado</span>" if i==1 else ""}<h3>{n}</h3><div class="from">A partir de</div><div class="price"><b>{p} €</b> / mês</div><p class="note">Para um espaço de 10 m². O valor sobe com a área.</p><ul>'+''.join(f'<li>{CHECK}{x}</li>' for x in b)+f'</ul><a class="btn {"or" if i==1 else "dk"}" href="{pre}servicos/manutencao-preventiva-e-corretiva?plano={["basico","inter","premium"][i]}#simulador" data-plan="{["basico","inter","premium"][i]}">Simular este plano</a></div>'
+        out+=f'<div class="plan{" feat" if i==1 else ""}">{"<span class=tag>Recomendado</span>" if i==1 else ""}<h3>{n}</h3><div class="from">A partir de</div><div class="price"><b>{p} €</b> / mês + IVA</div><p class="note">{round(p*1.23)} € com IVA (23%). Para um espaço de 10 m². O valor sobe com a área.</p><ul>'+''.join(f'<li>{CHECK}{x}</li>' for x in b)+f'</ul><a class="btn {"or" if i==1 else "dk"}" href="{pre}servicos/manutencao-preventiva-e-corretiva?plano={["basico","inter","premium"][i]}#simulador" data-plan="{["basico","inter","premium"][i]}">Simular este plano</a></div>'
     return out+'</div>'
 STEPS_R=[('01','Visita gratuita','Vamos ao local, ouvimos o que quer e tiramos as medidas.'),('02','Orçamento detalhado','Recebe um orçamento por escrito, por divisão e por trabalho, válido por 60 dias.'),('03','Obra acompanhada','Uma equipa, um responsável e pagamento faseado ao longo da obra.')]
 STEPS_M=[('01','Simule o seu plano','Indique o tipo e a área do imóvel e veja o valor mensal na hora.'),('02','Visita de avaliação gratuita','Vamos ao local, confirmamos o estado do imóvel e fechamos o valor, sem compromisso.'),('03','Chame quando precisar','Lâmpada, curto-circuito, entupimento ou infiltração: um telefonema e a equipa avança.')]
@@ -212,14 +212,15 @@ SIM='''<section id="simulador" class="dark"><div class="wrap">
 </div>
 <div class="sim-out" aria-live="polite">
 <div class="eyebrow">A sua simulação · <span id="planName">Intermédio</span></div>
-<div id="priceBox"><div class="big"><span id="price">337</span> € <small>/ mês</small></div>
+<div id="priceBox"><div class="big"><span id="price">337</span> € <small>/ mês + IVA</small></div>
+<p class="iva">Com IVA (23%): <b><span id="priceIva">415</span> € / mês</b></p>
 <div class="split"><div><span>Disponibilidade e deslocação</span><b><span id="baseVal">162</span> €</b></div><div><span>Área (<span id="areaTxt">70</span> m²)</span><b><span id="areaVal">175</span> €</b></div></div></div>
 <div id="propBox" hidden><div class="big2">Sob proposta</div><p>Espaços acima de 200 m² têm proposta própria, com vistoria prévia e visitas mais frequentes. Envie o pedido e entramos em contacto.</p></div>
 <p id="comNote" hidden><b>Para espaços comerciais, o valor final é confirmado na visita técnica gratuita.</b></p>
 <a id="waSim" class="btn dk" href="#" target="_blank" rel="noopener">Enviar simulação por WhatsApp</a>
 <a class="btn ol-dk" href="tel:'''+PHONE_INTL+'''">Ligar '''+PHONE+'''</a>
 </div></div>
-<p class="small-note">Valores indicativos, confirmados na visita de avaliação gratuita.</p>
+<p class="small-note">Valores sem IVA; acresce IVA à taxa de 23%. Indicativos, confirmados na visita de avaliação gratuita.</p>
 </div></section>'''
 MAINT_INTRO=lambda pre: f'''<section id="manutencao" class="dark"><div class="wrap split2">
 <div><div class="eyebrow yl">Manutenção preventiva e corretiva</div>
@@ -289,7 +290,7 @@ for s in SERVICES:
 {extra}
 <section class="white"><div class="wrap"><div class="eyebrow">Perguntas frequentes</div><h2>Dúvidas comuns</h2>{faq_html(qs)}<p class="more">Outros serviços: {others}</p></div></section>'''
     svc={"@type":"Service","name":s['name'],"serviceType":s['name'],"description":s['desc'],"provider":{"@id":DOMAIN+"/#empresa"},"areaServed":[{"@type":"AdministrativeArea","name":z['name']} for z in ZONES],"url":f"{DOMAIN}/servicos/{s['slug']}.html"}
-    if isM: svc["offers"]=[{"@type":"Offer","name":"Plano "+n,"price":str(p),"priceCurrency":"EUR","description":"A partir de, por mês, para 10 m²"} for n,p,_ in PLANS]
+    if isM: svc["offers"]=[{"@type":"Offer","name":"Plano "+n,"price":str(p),"priceCurrency":"EUR","description":"A partir de, por mês, sem IVA (IVA 23%), para 10 m²"} for n,p,_ in PLANS]
     urls.append(page(path,f'{s["name"]} em Vila Franca de Xira, Loures e Lisboa · Remodela Pro',s['desc']+' Visita e orçamento gratuitos. 920 720 675.',body,
       [svc,crumbs([('Início',DOMAIN+'/'),(s['short'],f"{DOMAIN}/servicos/{s['slug']}.html")]),faq_ld(qs)],cur='man' if isM else 'rem'))
 
@@ -377,8 +378,8 @@ Slogan: "Transforme o seu espaço". Clientes: particulares (casas e apartamentos
 
 ## Serviços
 '''+''.join(f'- [{s["name"]}]({DOMAIN}/servicos/{s["slug"]}.html): {s["desc"]}\n' for s in SERVICES)+f'''
-## Planos de manutenção (preço por mês, a partir de, para 10 m²; sobe com a área; confirmado na visita gratuita)
-'''+''.join(f'- {n}: a partir de {p} €/mês. {"; ".join(b)}.\n' for n,p,b in PLANS)+'''
+## Planos de manutenção (preço por mês sem IVA, mais IVA a 23%, a partir de, para 10 m²; sobe com a área; confirmado na visita gratuita)
+'''+''.join(f'- {n}: a partir de {p} €/mês + IVA ({round(p*1.23)} € com IVA). {"; ".join(b)}.\n' for n,p,b in PLANS)+'''
 ## Zonas
 '''+''.join(f'- [{z["name"]}]({DOMAIN}/zonas/{z["slug"]}.html): {", ".join(z["places"])}\n' for z in ZONES)+f'''
 ## Mais informação

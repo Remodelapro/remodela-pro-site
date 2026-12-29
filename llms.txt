@@ -10,10 +10,10 @@ Slogan: "Transforme o seu espaço". Clientes: particulares (casas e apartamentos
 - [Remodelação de casas de banho](https://www.remodelapro.pt/servicos/remodelacao-de-casas-de-banho.html): Casas de banho renovadas: troca de banheira por base de duche, louças, azulejos e impermeabilização.
 - [Manutenção preventiva e corretiva](https://www.remodelapro.pt/servicos/manutencao-preventiva-e-corretiva.html): Planos mensais de manutenção para casas, Alojamento Local e negócios: visitas regulares e reparações quando algo avaria.
 
-## Planos de manutenção (preço por mês, a partir de, para 10 m²; sobe com a área; confirmado na visita gratuita)
-- Básico: a partir de 89 €/mês. Mão de obra de pequenas reparações incluída; Uma visita preventiva por trimestre; Atendimento em até 48 horas; Material por conta do cliente.
-- Intermédio: a partir de 187 €/mês. Tudo do Básico; Material de pequeno valor incluído; Atendimento em até 24 horas; Retoques de pintura por semestre.
-- Premium: a partir de 267 €/mês. Tudo do Intermédio; Material incluído até um teto mensal; Atendimento prioritário 24 h, inclusive fins de semana; Vistoria completa por trimestre.
+## Planos de manutenção (preço por mês sem IVA, mais IVA a 23%, a partir de, para 10 m²; sobe com a área; confirmado na visita gratuita)
+- Básico: a partir de 89 €/mês + IVA (109 € com IVA). Mão de obra de pequenas reparações incluída; Uma visita preventiva por trimestre; Atendimento em até 48 horas; Material por conta do cliente.
+- Intermédio: a partir de 187 €/mês + IVA (230 € com IVA). Tudo do Básico; Material de pequeno valor incluído; Atendimento em até 24 horas; Retoques de pintura por semestre.
+- Premium: a partir de 267 €/mês + IVA (328 € com IVA). Tudo do Intermédio; Material incluído até um teto mensal; Atendimento prioritário 24 h, inclusive fins de semana; Vistoria completa por trimestre.
 
 ## Zonas
 - [Vila Franca de Xira](https://www.remodelapro.pt/zonas/vila-franca-de-xira.html): Castanheira do Ribatejo, Vila Franca de Xira, Alverca do Ribatejo, Póvoa de Santa Iria, Forte da Casa, Vialonga, Alhandra, Sobralinho
