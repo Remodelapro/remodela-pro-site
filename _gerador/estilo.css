@@ -209,3 +209,4 @@ nav{flex-wrap:nowrap;gap:18px}
 @media(min-width:960px){.g7{grid-template-columns:repeat(6,1fr)}.g7>.card{grid-column:span 2}.g7>.card:nth-child(n+4){grid-column:span 3}.g7>.card:nth-child(n+4) .card-img{aspect-ratio:2/1}}
 .sim-links{font-weight:600}.sim-links a{display:inline-block;color:#C8411A;padding:6px 8px 6px 0;margin-right:8px}
 .g7>.card:nth-child(4){background:var(--nv);color:#fff}.g7>.card:nth-child(4) p{color:#D5DAE4}.g7>.card:nth-child(4) .sim-links a{color:#FDA621}
+.ilu-tag{font-size:12px;opacity:.75}

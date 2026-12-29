@@ -237,7 +237,7 @@ REM_CARDS=[(f'<a href="servicos/{s["slug"]}">{s["short"]}</a>',s['desc'],FOTO(i,
 # Cartões com ligação direta ao simulador (?obra=moradia|comercial&fazer=telhado|fachada)
 def ext_card(o,ilu,alt,faz):
     L=lambda ob,t: f'<a href="orcamento-online?obra={ob}&amp;fazer={faz}">{t} →</a>'
-    return (o[0],o[1]+f'</p><p class="sim-links">Simular preço: {L("moradia","Moradia")} {L("comercial","Prédio")}',ILU(ilu),'Imagem ilustrativa: '+alt)
+    return (o[0],o[1]+f' <small class="ilu-tag">Imagem ilustrativa.</small></p><p class="sim-links">Simular preço: {L("moradia","Moradia")} {L("comercial","Prédio")}',ILU(ilu),'Imagem ilustrativa: '+alt)
 REM_CARDS[3:3]=[ext_card(OTHER_SERV[1],'lavagem-telhado','lavagem de um telhado de telha','telhado'),ext_card(OTHER_SERV[2],'telhados-fachadas','moradia com fachada pintada de novo','fachada')]
 MAN_ILU=['canalizacao','desentupimento','eletricidade','pintura','infiltracoes','portas']
 def man_cards(pre=''): return cards([(x,'',ILU(k,pre),'Imagem ilustrativa: '+x) for x,k in zip(SERVICES[3]['items'],MAN_ILU)]).replace('<p></p>','')
