@@ -21,6 +21,7 @@ Este site é estático: só tem ficheiros HTML, CSS, JavaScript e imagens, e nã
 
 ## 4. Preços dos simuladores
 - **Remodelação:** os preços estão em `orcamento.js` (`BATH`, `KIT`, `CASA`, `DESCONTO=0.05`). São valores sem IVA. No orçamento, o IVA é de 6% sobre 60% (mão de obra) e de 23% sobre 40% (material).
+- **Comercial, condomínios e fachada/telhado de moradia:** os preços estão em `orcamento.js` (`EXT`; o interior de lojas e escritórios usa `CP`). Lojas, escritórios e prédios com lojas têm IVA a 23% em tudo; a lavagem e a limpeza têm sempre 23%.
 - **Manutenção:** os preços estão em `site.js`. A fórmula é `BASE=77`, mais `PERM2=1,19 €/m²`, com multiplicadores 1 / 2,1 / 3. Acima de 200 m², o cliente pede uma proposta.
 - **Aviso "por validar":** `PRECOS_VALIDADOS=True` no build.py (preços confirmados pelo Alex a 29/12/2026). Se mudar os preços, pode voltar a `False` para mostrar o aviso amarelo.
 
