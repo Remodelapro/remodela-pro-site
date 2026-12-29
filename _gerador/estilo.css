@@ -198,6 +198,7 @@ nav{flex-wrap:nowrap;gap:18px}
 .cta form.contact{color:var(--nv)}
 .cta .btn.ghost,.cta a.btn:not(.wa):not(.primary){color:#fff}
 .cta .btn.dk{background:transparent;border:2px solid #fff;color:#fff}
+.cta form.contact button.btn{background:var(--or);border-color:var(--or);color:var(--nv);width:100%;margin-top:4px}
 @media (max-width:560px){.contact{flex-basis:100%;padding:20px}.cta-txt{flex-basis:100%}}
 
 .hvid{display:none;position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);background:#222}
