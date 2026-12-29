@@ -351,7 +351,7 @@ root.addEventListener('click',function(e){var b=e.target.closest('[data-tipo],[d
  if(b.dataset.go){var n=Number(b.dataset.go);
   if(n===3&&st.tipo==='projeto'){$('#wz-projeto').hidden=true;show(1);return}
   if(n===3){var a=Number($('#area').value);if(!(a>0)){$('#area').focus();return}st.area=a;st.concelho=$('#concelho').value;
-   var d=def(); if(d&&!Object.keys(st.cfg).length) st.cfg=JSON.parse(JSON.stringify(d.levels[st.nivel])); renderCfg()}
+   var d=def(); if(d&&!Object.keys(st.cfg).length) {st.cfg=JSON.parse(JSON.stringify(d.levels[st.nivel]));if(st.pre&&d.levels.standard.ambito){st.cfg.ambito=st.pre;for(var x in AMB[st.pre]) st.cfg[x]=AMB[st.pre][x]}} renderCfg()}
   if(n===4&&ext()&&!items().length){live();return}
   show(n)}});
 root.addEventListener('change',function(e){var k=e.target.dataset.k; if(k){st.cfg[k]=e.target.value;if(k==='ambito'){var a=AMB[e.target.value];for(var x in a) st.cfg[x]=a[x];renderCfg();$('[data-k=ambito]').focus()}else live()} if(e.target.hasAttribute('data-ml')){st.ml=Number(e.target.value)||0;live()}});
@@ -379,4 +379,7 @@ form.addEventListener('submit',function(e){e.preventDefault(); if(!form.reportVa
   var pb=$('#wz-pdf'); if(pb) pb.addEventListener('click',function(){if(!window.jspdf||!window.jspdf.jsPDF.API.autoTable){pb.textContent='PDF indisponível, tente de novo';return} pb.disabled=true;makePdf(q).then(function(J){J.save('Remodela-Pro-orcamento-'+q.ref+'.pdf');pb.disabled=false})});
   var mb=$('#wz-mail'); if(mb) mb.addEventListener('click',function(){mb.disabled=true;mb.textContent='A enviar…';sendEmail(q).then(function(){mb.textContent='Enviado para '+cli.email},function(){mb.disabled=false;mb.textContent='Não foi possível enviar. Tentar de novo'})});
   show(5)})});
+/* Ligações da página inicial: ?obra=moradia|comercial&fazer=telhado|fachada abre logo o passo 2 */
+try{var P=new URLSearchParams(location.search),ob=P.get('obra'),fz=P.get('fazer'),cb=/^[a-z]+$/.test(ob||'')&&$('[data-tipo="'+ob+'"]');
+ if(cb&&ob!=='manutencao'){if(AMB.hasOwnProperty(fz)) st.pre=fz;cb.click();window.addEventListener('load',function(){window.scrollTo(0,root.getBoundingClientRect().top+window.scrollY-110)})}}catch(e){}
 })();

@@ -70,7 +70,8 @@ SERVICES=[
   items=['Canalização e fugas','Desentupimentos','Eletricidade, tomadas e iluminação','Retoques de pintura','Infiltrações e humidade','Portas, fechaduras e pequenas obras']),
 ]
 OTHER_SERV=[('Pavimentos e revestimentos','Cerâmico, flutuante e vinílico, rodapés e paredes com acabamento limpo.'),
- ('Telhados e fachadas','Obras exteriores em moradias e prédios: telhados, fachadas, pintura exterior e impermeabilização.'),
+ ('Telhados: lavagem, reparação e hidrofugação','Lavagem, manutenção e reparação do telhado, tratamento contra fungos e musgos e hidrofugação. Pode pedir só o telhado, em moradias e prédios.'),
+ ('Pintura de fachadas','Lavagem, reparação de fissuras e reboco, e pintura exterior de moradias, prédios e lojas.'),
  ('Eletricidade e canalização','Instalações novas ou renovadas, quadros elétricos e redes de água.')]
 ZONES=[
  dict(slug='vila-franca-de-xira',name='Vila Franca de Xira',places=['Castanheira do Ribatejo','Vila Franca de Xira','Alverca do Ribatejo','Póvoa de Santa Iria','Forte da Casa','Vialonga','Alhandra','Sobralinho'],
@@ -232,7 +233,12 @@ MAINT_INTRO=lambda pre: f'''<section id="manutencao" class="dark"><div class="wr
 </div></section>'''
 HERO_SLIDES=[(0,'Cozinhas remodeladas do projeto à montagem'),(1,'Casas de banho completas, com uma só equipa'),(9,'Remodelação total de casas e apartamentos'),(3,'Acabamentos à sua escolha, com orçamento claro')]
 HERO_CARD='<div class="hero-photo"><div class="hvid"><video muted loop playsinline preload="none" poster="@@PRE@@video/obra-topo.jpg" data-src="@@PRE@@video/obra-topo.mp4" aria-label="Vídeo de uma casa de banho remodelada pela Remodela Pro"></video><span class="vcap">Casa de banho remodelada pela Remodela Pro</span></div><div class="slides" style="--n:%d">'%len(HERO_SLIDES)+''.join(f'<figure class="sl" style="--i:{k}"><img src="{FOTO(i)}" alt="{FOTO_ALT[i]}" width="476" height="600"{"" if k==0 else " loading=\"lazy\""}><figcaption>{t}</figcaption></figure>' for k,(i,t) in enumerate(HERO_SLIDES))+f'''</div><div class="hcard">{nota_html()}<div class="hc-t">Preço em segundos, com PDF no seu email</div><div class="hc-s">Simule online e receba o orçamento detalhado. Sem esperar por uma visita para saber quanto custa.</div></div></div>'''
-REM_CARDS=[(f'<a href="servicos/{s["slug"]}">{s["short"]}</a>',s['desc'],FOTO(i,640),FOTO_ALT[i]) for s,i in zip(SERVICES[:3],[9,0,1])]+[OTHER_SERV[0]+(FOTO(7,640),FOTO_ALT[7]),OTHER_SERV[1]+(ILU('telhados-fachadas'),'Imagem ilustrativa: moradia com fachada e telhado renovados'),OTHER_SERV[2]+(ILU('eletricidade-canalizacao'),'Imagem ilustrativa: eletricidade e canalização')]
+REM_CARDS=[(f'<a href="servicos/{s["slug"]}">{s["short"]}</a>',s['desc'],FOTO(i,640),FOTO_ALT[i]) for s,i in zip(SERVICES[:3],[9,0,1])]+[OTHER_SERV[0]+(FOTO(7,640),FOTO_ALT[7]),OTHER_SERV[3]+(ILU('eletricidade-canalizacao'),'Imagem ilustrativa: eletricidade e canalização')]
+# Cartões com ligação direta ao simulador (?obra=moradia|comercial&fazer=telhado|fachada)
+def ext_card(o,ilu,alt,faz):
+    L=lambda ob,t: f'<a href="orcamento-online?obra={ob}&amp;fazer={faz}">{t} →</a>'
+    return (o[0],o[1]+f'</p><p class="sim-links">Simular preço: {L("moradia","Moradia")} {L("comercial","Prédio")}',ILU(ilu),'Imagem ilustrativa: '+alt)
+REM_CARDS[3:3]=[ext_card(OTHER_SERV[1],'lavagem-telhado','lavagem de um telhado de telha','telhado'),ext_card(OTHER_SERV[2],'telhados-fachadas','moradia com fachada pintada de novo','fachada')]
 MAN_ILU=['canalizacao','desentupimento','eletricidade','pintura','infiltracoes','portas']
 def man_cards(pre=''): return cards([(x,'',ILU(k,pre),'Imagem ilustrativa: '+x) for x,k in zip(SERVICES[3]['items'],MAN_ILU)]).replace('<p></p>','')
 GAL={'remodelacao-de-casas':[9,7,5],'remodelacao-de-cozinhas':[0,3],'remodelacao-de-casas-de-banho':[1,4]}
@@ -243,14 +249,14 @@ urls=[]
 body=f'''<section class="hero"><div class="wrap split2">
 <div><div class="badge"><span class="dot"></span>Remodelações e manutenção</div>
 <h1>Transforme<br><span class="or-t">o seu espaço.</span></h1>
-<p class="lead">Remodelação total de casas, moradias e prédios, por dentro e por fora: cozinhas, casas de banho, telhados e fachadas. Em Vila Franca de Xira, Loures e Lisboa, com orçamento claro e uma só equipa. Depois da obra, um plano de manutenção mantém tudo como novo.</p>
+<p class="lead">Remodelação total de casas, moradias e prédios, por dentro e por fora: cozinhas, casas de banho, lavagem e reparação de telhados e pintura de fachadas. Em Vila Franca de Xira, Loures e Lisboa, com orçamento claro e uma só equipa. Depois da obra, um plano de manutenção mantém tudo como novo.</p>
 <div class="row">{SIMB("orcamento-online")}{VISB()}</div>
 <p class="more"><a href="servicos/manutencao-preventiva-e-corretiva#simulador">Simular plano de manutenção →</a></p>
 <div class="meta"><span>✓ Visita técnica gratuita</span><span>✓ Garantia de 5 anos</span><span>✓ Vila Franca de Xira · Loures · Lisboa</span></div></div>
 {HERO_CARD}</div></section>
 <section id="remodelacoes" class="cream"><div class="wrap">
 <div class="eyebrow">Remodelações</div><h2>Da ideia à obra entregue, com uma só equipa</h2>
-{cards(REM_CARDS)}{steps(STEPS_R)}</div></section>
+{cards(REM_CARDS).replace('grid3','grid3 g7',1)}{steps(STEPS_R)}</div></section>
 {gallery([0,1,3,9,4,5,7])}
 {opinioes_html()}
 {garantias_html()}
@@ -377,7 +383,7 @@ llms=f'''# Remodela Pro
 Slogan: "Transforme o seu espaço". Clientes: particulares (casas e apartamentos), Alojamento Local, lojas, restaurantes, escritórios e imobiliárias.
 
 ## Serviços
-'''+''.join(f'- [{s["name"]}]({DOMAIN}/servicos/{s["slug"]}.html): {s["desc"]}\n' for s in SERVICES)+f'''
+'''+''.join(f'- [{s["name"]}]({DOMAIN}/servicos/{s["slug"]}.html): {s["desc"]}\n' for s in SERVICES)+''.join(f'- {n}: {d} Simulador: {DOMAIN}/orcamento-online.html\n' for n,d in OTHER_SERV)+f'''
 ## Planos de manutenção (preço por mês sem IVA, mais IVA a 23%, a partir de, para 10 m²; sobe com a área; confirmado na visita gratuita)
 '''+''.join(f'- {n}: a partir de {p} €/mês + IVA ({round(p*1.23)} € com IVA). {"; ".join(b)}.\n' for n,p,b in PLANS)+'''
 ## Zonas
